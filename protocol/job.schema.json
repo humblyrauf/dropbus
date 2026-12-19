@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DropBus Job Contract",
+  "type": "object",
+  "required": [
+    "job_id",
+    "lane",
+    "tier"
+  ],
+  "properties": {
+    "job_id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{3,80}$"
+    },
+    "lane": {
+      "type": "string",
+      "enum": [
+        "script",
+        "llm"
+      ]
+    },
+    "tier": {
+      "type": "integer",
+      "enum": [
+        0,
+        1,
+        2
+      ]
+    },
+    "approved_by_user": {
+      "type": "boolean"
+    },
+    "workspace": {
+      "type": "string",
+      "default": "default"
+    },
+    "runner": {
+      "type": "string",
+      "description": "Required when lane is llm (e.g. ollama, claude, codex, gemini)."
+    },
+    "cmd": {
+      "type": "string",
+      "description": "Executable when lane is script (e.g. python3, node)."
+    },
+    "args": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "prompt": {
+      "type": "string",
+      "maxLength": 8000
+    },
+    "timeout_ms": {
+      "type": "integer",
+      "minimum": 1000,
+      "maximum": 3600000,
+      "default": 120000
+    },
+    "verify_assertions": {
+      "type": "object",
+      "properties": {
+        "file_exists": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "json_equals": {
+          "type": "object"
+        },
+        "json_lte": {
+          "type": "object"
+        },
+        "json_gte": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

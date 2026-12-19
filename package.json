@@ -1,0 +1,28 @@
+{
+  "name": "dropbus",
+  "version": "0.1.0",
+  "description": "Zero-tunnel, sleep-safe, dual-lane async folder bus bridging any Web AI client to local models, CLIs, and scripts with a built-in Web Orchestrator.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "dropbus": "./core/daemon.mjs"
+  },
+  "scripts": {
+    "start": "node ./core/daemon.mjs",
+    "check:privacy": "node ./scripts/leak_guard.mjs"
+  },
+  "keywords": [
+    "ai-agents",
+    "orchestrator",
+    "local-llm",
+    "ollama",
+    "claude-code",
+    "codex",
+    "gemini",
+    "async-queue",
+    "zero-tunnel"
+  ]
+}

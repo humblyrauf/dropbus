@@ -1,0 +1,23 @@
+{
+  "job_id": "demo_hello_script",
+  "lane": "script",
+  "tier": 1,
+  "workspace": "default",
+  "cmd": "node",
+  "args": [
+    "-e",
+    "const fs=require('fs'); fs.writeFileSync(process.env.DROPBUS_ARTIFACTS + '/demo_report.json', JSON.stringify({ok:true, count:42})); console.log('Demo complete');"
+  ],
+  "timeout_ms": 30000,
+  "verify_assertions": {
+    "file_exists": [
+      "demo_report.json"
+    ],
+    "json_equals": {
+      "ok": true
+    },
+    "json_gte": {
+      "count": 10
+    }
+  }
+}

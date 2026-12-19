@@ -1,0 +1,12 @@
+{
+  "job_id": "demo_tier2_guarded",
+  "lane": "script",
+  "tier": 2,
+  "workspace": "default",
+  "cmd": "node",
+  "args": [
+    "-e",
+    "console.log('Executed only after human approval!');"
+  ],
+  "timeout_ms": 30000
+}

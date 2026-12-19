@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DropBus Orchestrator</title>
+<style>
+  :root { --bg: #0b0f17; --panel: #121826; --border: #232d42; --text: #e6edf7; --muted: #8b9bb4; --green: #22c55e; --amber: #f59e0b; --red: #ef4444; --blue: #3b82f6; }
+  * { box-sizing: border-box; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+  header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 20px; }
+  .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+  .pill { font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; background: #192235; border: 1px solid var(--border); color: var(--muted); }
+  .pill.online { border-color: var(--green); color: var(--green); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .col { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; min-height: 260px; }
+  .col h2 { margin: 0 0 12px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); display: flex; justify-content: space-between; }
+  .card { background: #172033; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 0.85rem; }
+  .card.review { border-color: var(--amber); }
+  .card.pass { border-left: 3px solid var(--green); }
+  .card.fail { border-left: 3px solid var(--red); }
+  .meta { color: var(--muted); font-size: 0.75rem; margin-top: 4px; }
+  .actions { display: flex; gap: 8px; margin-top: 10px; }
+  button { cursor: pointer; border: none; border-radius: 6px; padding: 6px 12px; font-weight: 600; font-size: 0.78rem; }
+  .btn-approve { background: var(--green); color: #052e16; }
+  .btn-dismiss { background: #334155; color: var(--text); }
+  .btn-primary { background: var(--blue); color: #fff; }
+  pre { background: #090d14; padding: 8px; border-radius: 6px; overflow-x: auto; font-size: 0.75rem; color: #cbd5e1; max-height: 120px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="brand">DropBus Orchestrator</div>
+    <div class="meta" id="machine-meta">Connecting to local daemon...</div>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <span class="pill" id="status-pill">OFFLINE</span>
+    <button class="btn-primary" onclick="enqueueDemo()">+ Queue Demo Job</button>
+  </div>
+</header>
+
+<div class="grid">
+  <div class="col"><h2>Needs Approval <span id="c-review">0</span></h2><div id="list-review"></div></div>
+  <div class="col"><h2>Inbox <span id="c-inbox">0</span></h2><div id="list-inbox"></div></div>
+  <div class="col"><h2>Active <span id="c-active">0</span></h2><div id="list-active"></div></div>
+  <div class="col"><h2>Completed <span id="c-outbox">0</span></h2><div id="list-outbox"></div></div>
+</div>
+
+<script>
+async function refresh() {
+  try {
+    const res = await fetch('/api/state');
+    const s = await res.json();
+    const pill = document.getElementById('status-pill');
+    pill.textContent = 'ONLINE';
+    pill.className = 'pill online';
+    if (s.heartbeat) {
+      document.getElementById('machine-meta').textContent = `Host: ${s.heartbeat.machine} | PID: ${s.heartbeat.pid} | Updated: ${s.heartbeat.updated_at}`;
+    }
+    renderCol('review', s.review, true);
+    renderCol('inbox', s.inbox, false);
+    renderCol('active', s.active, false);
+    renderOutbox(s.outbox);
+  } catch {
+    const pill = document.getElementById('status-pill');
+    pill.textContent = 'OFFLINE';
+    pill.className = 'pill';
+  }
+}
+
+function renderCol(id, items, isReview) {
+  document.getElementById('c-' + id).textContent = items.length;
+  const el = document.getElementById('list-' + id);
+  el.innerHTML = items.length ? items.map(it => `
+    <div class="card ${isReview ? 'review' : ''}">
+      <strong>${it.data?.job_id || it.file}</strong>
+      <div class="meta">Lane: ${it.data?.lane || 'script'} | Tier: ${it.data?.tier ?? 2}</div>
+      ${it.data?.quarantine_reason ? `<div class="meta" style="color:#f59e0b">${it.data.quarantine_reason}</div>` : ''}
+      ${isReview ? `<div class="actions">
+        <button class="btn-approve" onclick="act('/api/approve', '${it.file}')">APPROVE</button>
+        <button class="btn-dismiss" onclick="act('/api/dismiss', '${it.file}')">DISMISS</button>
+      </div>` : ''}
+    </div>
+  `).join('') : '<div class="meta">Empty</div>';
+}
+
+function renderOutbox(items) {
+  document.getElementById('c-outbox').textContent = items.length;
+  const el = document.getElementById('list-outbox');
+  el.innerHTML = items.length ? items.map(it => `
+    <div class="card ${it.data?.status === 'PASS' ? 'pass' : 'fail'}">
+      <strong>${it.data?.job_id || it.file}</strong> (${it.data?.status || '?'})
+      <div class="meta">Exit: ${it.data?.exit_code} | Assertions: ${it.data?.assertions?.ok ? 'OK' : 'FAIL'}</div>
+      ${it.data?.stdout_tail ? `<pre>${it.data.stdout_tail.replace(/</g, '&lt;')}</pre>` : ''}
+    </div>
+  `).join('') : '<div class="meta">No results yet</div>';
+}
+
+async function act(endpoint, file) {
+  await fetch(endpoint, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ file }) });
+  refresh();
+}
+
+async function enqueueDemo() {
+  const id = 'web_demo_' + Date.now().toString().slice(-5);
+  await fetch('/api/enqueue', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      job_id: id,
+      lane: 'script',
+      tier: 1,
+      cmd: 'node',
+      args: ['-e', "console.log('Hello from DropBus Web UI!');"]
+    })
+  });
+  refresh();
+}
+
+refresh();
+setInterval(refresh, 2500);
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "spool_dir": "./spool",
+  "poll_interval_ms": 2000,
+  "ui_port": 4173,
+  "machine_label": "my-workstation",
+  "workspaces": {
+    "default": "./workspace",
+    "demo": "./examples"
+  },
+  "runners": {
+    "ollama": {
+      "cmd": "ollama",
+      "args": [
+        "run",
+        "qwen2.5-coder:7b",
+        "{{PROMPT}}"
+      ]
+    },
+    "claude": {
+      "cmd": "claude",
+      "args": [
+        "-p",
+        "{{PROMPT}}"
+      ]
+    },
+    "codex": {
+      "cmd": "codex",
+      "args": [
+        "exec",
+        "{{PROMPT}}"
+      ]
+    },
+    "gemini": {
+      "cmd": "gemini",
+      "args": [
+        "-p",
+        "{{PROMPT}}"
+      ]
+    }
+  },
+  "tier2_blocked_patterns": [
+    "rm -rf",
+    "git push --force",
+    "DROP TABLE",
+    "publish --production"
+  ]
+}
