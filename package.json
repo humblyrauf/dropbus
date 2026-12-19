@@ -1,7 +1,7 @@
 {
   "name": "dropbus",
-  "version": "0.1.0",
-  "description": "Zero-tunnel, sleep-safe, dual-lane async folder bus bridging any Web AI client to local models, CLIs, and scripts with a built-in Web Orchestrator.",
+  "version": "0.2.0",
+  "description": "Zero-tunnel, sleep-safe, dual-lane async folder bus bridging any Web AI client to local models, CLIs, and scripts on a laptop or small setup, with a built-in Web Orchestrator and optional Telegram/webhook bridges.",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -12,17 +12,22 @@
   },
   "scripts": {
     "start": "node ./core/daemon.mjs",
-    "check:privacy": "node ./scripts/leak_guard.mjs"
+    "test": "node ./scripts/smoke_test.mjs",
+    "check:privacy": "node ./scripts/leak_guard.mjs",
+    "bridge:telegram": "node ./bridges/telegram_bridge.mjs",
+    "bridge:notify": "node ./bridges/webhook_notify.mjs"
   },
   "keywords": [
     "ai-agents",
-    "orchestrator",
+    "agent-orchestrator",
     "local-llm",
     "ollama",
     "claude-code",
     "codex",
     "gemini",
     "async-queue",
-    "zero-tunnel"
+    "zero-tunnel",
+    "telegram-bot",
+    "self-hosted"
   ]
 }
