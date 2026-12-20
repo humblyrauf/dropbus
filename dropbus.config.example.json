@@ -43,5 +43,29 @@
     "git push --force",
     "DROP TABLE",
     "publish --production"
+  ],
+  "tier0_allowed_cmds": [
+    "git",
+    "ls",
+    "dir",
+    "pwd",
+    "whoami",
+    "uname",
+    "hostname",
+    "cat",
+    "head",
+    "tail",
+    "wc"
+  ],
+  "tier1_allowed_cmds": [
+    "node",
+    "python",
+    "python3",
+    "npm",
+    "npx",
+    "pytest",
+    "ffmpeg",
+    "ffprobe",
+    "git"
   ]
 }

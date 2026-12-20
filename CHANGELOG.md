@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0] - 2026-12-20
+### Security Hardening
+- Replaced untrusted `approved_by_user` inbox flags with a local-only SHA-256 hash-bound approval ledger (`~/.dropbus/approvals.json`, mode `0600`) shared by `core/daemon.mjs` and `bridges/telegram_bridge.mjs`.
+- Added strict `tier0_allowed_cmds` and `tier1_allowed_cmds` allowlists plus expanded regex destructive-pattern detection with automatic Tier-2 escalation.
+- Added per-boot `X-DropBus-Token` CSRF header and `Origin` validation to all Web Orchestrator `POST /api/*` routes.
+- Added adversarial security bypass tests to `scripts/smoke_test.mjs` (forged self-approval, unlisted Tier-1 downgrade, `rmSync` evasion, and missing-token 403).
+
+### Release & Supply-Chain Readiness
+- Hardened `.github/workflows/ci.yml` with read-only `GITHUB_TOKEN` permissions, full commit SHA action pinning, and cross-platform Ubuntu/Windows/macOS test matrix.
+- Added `CODE_OF_CONDUCT.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/dependabot.yml`, and updated `SECURITY.md` for `0.4.x`.
+- Rewrote `README.md` Quickstart for the real Web AI workflow and added graphical `docs/assets/architecture.svg`.
+
 All notable changes to DropBus are documented in this file.
 
 ## [0.3.0] - 2026-12-20

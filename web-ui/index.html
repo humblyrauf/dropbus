@@ -1154,7 +1154,7 @@ async function stampJob(action, file) {
   if (!previewMode) {
     await fetch(`/api/${action}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-DropBus-Token": (document.querySelector('meta[name="dropbus-token"]')?.content || "") },
       body: JSON.stringify({ file })
     });
     playTone(action === "approve" ? 680 : 280, 0.06);
@@ -1223,7 +1223,7 @@ async function enqueue(job) {
   if (!previewMode) {
     await fetch("/api/enqueue", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-DropBus-Token": (document.querySelector('meta[name="dropbus-token"]')?.content || "") },
       body: JSON.stringify(job)
     });
     playTone(540, 0.05);

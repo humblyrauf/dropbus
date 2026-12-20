@@ -3,8 +3,15 @@ import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import http from "node:http";
+import crypto from "node:crypto";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import {
+  consumeLocalApproval,
+  evaluateTierPolicy,
+  recordLocalApproval,
+  stripUntrustedApprovalFields
+} from "./security.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -30,6 +37,7 @@ const LOCK_FILE = path.join(DIRS.state, "daemon.lock");
 const HEARTBEAT_FILE = path.join(DIRS.state, "heartbeat.json");
 const LIVE_STATUS_FILE = path.join(DIRS.state, "live_status.json");
 const UI_PORT = Number(process.env.DROPBUS_UI_PORT || cfg.ui_port || 4173);
+const UI_TOKEN = crypto.randomBytes(24).toString("hex");
 
 const laneBusy = { script: false, llm: false };
 const liveStatus = { jobs: {}, updated_at: new Date().toISOString() };
@@ -38,23 +46,6 @@ function writeJson(filePath, obj) {
   const tmp = `${filePath}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(obj, null, 2));
   fs.renameSync(tmp, filePath);
-}
-
-function updateHeartbeat() {
-  writeJson(HEARTBEAT_FILE, {
-    service: "dropbus",
-    version: "0.3.0",
-    machine: cfg.machine_label || os.hostname(),
-    pid: process.pid,
-    lanes: laneBusy,
-    counts: {
-      inbox: listJson(DIRS.inbox).length,
-      active: listJson(DIRS.active).length,
-      review: listJson(DIRS.review).length,
-      outbox: listJson(DIRS.outbox).length
-    },
-    updated_at: new Date().toISOString()
-  });
 }
 
 function listJson(dir) {
@@ -66,10 +57,21 @@ function readJsonSafe(filePath) {
   try { return JSON.parse(fs.readFileSync(filePath, "utf8")); } catch { return null; }
 }
 
-function matchesBlockedPattern(job) {
-  const patterns = cfg.tier2_blocked_patterns || [];
-  const haystack = `${job.cmd || ""} ${(job.args || []).join(" ")} ${job.prompt || ""}`.toLowerCase();
-  return patterns.find((p) => haystack.includes(String(p).toLowerCase())) || null;
+function updateHeartbeat() {
+  writeJson(HEARTBEAT_FILE, {
+    service: "dropbus",
+    version: "0.4.0",
+    machine: cfg.machine_label || os.hostname(),
+    pid: process.pid,
+    lanes: laneBusy,
+    counts: {
+      inbox: listJson(DIRS.inbox).length,
+      active: listJson(DIRS.active).length,
+      review: listJson(DIRS.review).length,
+      outbox: listJson(DIRS.outbox).length
+    },
+    updated_at: new Date().toISOString()
+  });
 }
 
 function resolveWorkspace(name) {
@@ -86,10 +88,12 @@ function evaluateAssertions(assertions) {
   let primaryJson = null;
 
   for (const rel of assertions.file_exists || []) {
-    const full = path.join(DIRS.artifacts, path.basename(rel));
-    const exists = fs.existsSync(full);
-    checks.push({ type: "file_exists", target: rel, ok: exists });
-    if (exists && !primaryJson && rel.endsWith(".json")) {
+    const safeName = path.basename(String(rel));
+    const full = path.resolve(DIRS.artifacts, safeName);
+    const inBounds = full.startsWith(path.resolve(DIRS.artifacts) + path.sep);
+    const exists = inBounds && fs.existsSync(full);
+    checks.push({ type: "file_exists", target: safeName, ok: exists });
+    if (exists && !primaryJson && safeName.endsWith(".json")) {
       primaryJson = readJsonSafe(full);
     }
   }
@@ -112,18 +116,27 @@ function evaluateAssertions(assertions) {
 
 async function runJob(filename) {
   const inboxPath = path.join(DIRS.inbox, filename);
-  const job = readJsonSafe(inboxPath);
-  if (!job || !job.job_id) return;
+  const rawJob = readJsonSafe(inboxPath);
+  if (!rawJob || !rawJob.job_id) return;
 
-  const tier = typeof job.tier === "number" ? job.tier : 2;
-  const blockedHit = matchesBlockedPattern(job);
-  if ((tier >= 2 || blockedHit) && job.approved_by_user !== true) {
-    job.quarantine_reason = blockedHit ? `Matched pattern: ${blockedHit}` : "Tier-2 approval required";
-    job.quarantined_at = new Date().toISOString();
-    writeJson(path.join(DIRS.review, filename), job);
-    fs.unlinkSync(inboxPath);
-    updateHeartbeat();
-    return;
+  // Never trust approval flags supplied inside the untrusted synced inbox folder.
+  const job = stripUntrustedApprovalFields(rawJob);
+  const policy = evaluateTierPolicy(job, cfg);
+
+  if (policy.effectiveTier >= 2) {
+    const approvedLocally = consumeLocalApproval(job);
+    if (!approvedLocally) {
+      if (typeof rawJob.tier === "number" && rawJob.tier < 2) {
+        job.escalated_from_tier = rawJob.tier;
+      }
+      job.tier = 2;
+      job.quarantine_reason = policy.reason || "Tier-2 approval required";
+      job.quarantined_at = new Date().toISOString();
+      writeJson(path.join(DIRS.review, filename), job);
+      fs.unlinkSync(inboxPath);
+      updateHeartbeat();
+      return;
+    }
   }
 
   const lane = job.lane === "llm" ? "llm" : "script";
@@ -236,14 +249,29 @@ function poll() {
   updateHeartbeat();
 }
 
+function isAuthorizedPost(req) {
+  const token = String(req.headers["x-dropbus-token"] || "");
+  if (token !== UI_TOKEN) return false;
+  const origin = req.headers.origin;
+  if (origin) {
+    const allowed = new Set([`http://127.0.0.1:${UI_PORT}`, `http://localhost:${UI_PORT}`]);
+    if (!allowed.has(origin)) return false;
+  }
+  return true;
+}
+
 function startUiServer() {
   const uiHtmlPath = path.join(ROOT, "web-ui", "index.html");
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, `http://127.0.0.1:${UI_PORT}`);
 
     if (req.method === "GET" && url.pathname === "/") {
+      const html = fs.readFileSync(uiHtmlPath, "utf8").replace(
+        "</head>",
+        `<meta name="dropbus-token" content="${UI_TOKEN}">\n</head>`
+      );
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      res.end(fs.readFileSync(uiHtmlPath, "utf8"));
+      res.end(html);
       return;
     }
 
@@ -262,6 +290,12 @@ function startUiServer() {
     }
 
     if (req.method === "POST" && (url.pathname === "/api/approve" || url.pathname === "/api/dismiss" || url.pathname === "/api/enqueue")) {
+      if (!isAuthorizedPost(req)) {
+        res.writeHead(403, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: false, error: "Forbidden: missing or invalid DropBus UI token or origin" }));
+        return;
+      }
+
       let body = "";
       req.on("data", (c) => { body += c; });
       req.on("end", () => {
@@ -272,9 +306,8 @@ function startUiServer() {
             const src = path.join(DIRS.review, safe);
             const job = readJsonSafe(src);
             if (!job) throw new Error("Job not found in review");
-            job.approved_by_user = true;
-            job.approved_at = new Date().toISOString();
-            writeJson(path.join(DIRS.inbox, safe), job);
+            recordLocalApproval(job, "web-ui");
+            writeJson(path.join(DIRS.inbox, safe), stripUntrustedApprovalFields(job));
             fs.unlinkSync(src);
             poll();
             res.writeHead(200, { "Content-Type": "application/json" });
@@ -293,10 +326,11 @@ function startUiServer() {
           }
           if (url.pathname === "/api/enqueue") {
             if (!payload.job_id || !/^[a-zA-Z0-9_-]{3,80}$/.test(payload.job_id)) throw new Error("Invalid job_id");
-            writeJson(path.join(DIRS.inbox, `${payload.job_id}.json`), payload);
+            const clean = stripUntrustedApprovalFields(payload);
+            writeJson(path.join(DIRS.inbox, `${clean.job_id}.json`), clean);
             poll();
             res.writeHead(200, { "Content-Type": "application/json" });
-            res.end(JSON.stringify({ ok: true, queued: payload.job_id }));
+            res.end(JSON.stringify({ ok: true, queued: clean.job_id }));
             return;
           }
         } catch (err) {

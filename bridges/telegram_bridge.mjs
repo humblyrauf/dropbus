@@ -15,6 +15,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { recordLocalApproval, stripUntrustedApprovalFields } from "../core/security.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -111,12 +112,10 @@ async function handleCommand(text) {
     }
     const src = path.join(DIRS.review, match);
     const job = readJsonSafe(src);
-    job.approved_by_user = true;
-    job.approved_at = new Date().toISOString();
-    job.approved_via = "telegram";
-    fs.writeFileSync(path.join(DIRS.inbox, match), JSON.stringify(job, null, 2));
+    recordLocalApproval(job, "telegram");
+    fs.writeFileSync(path.join(DIRS.inbox, match), JSON.stringify(stripUntrustedApprovalFields(job), null, 2));
     fs.unlinkSync(src);
-    await sendText(`Approved ${job.job_id || match} and moved back to inbox.`);
+    await sendText(`Approved ${job.job_id || match} in local approval ledger and moved back to inbox.`);
     return;
   }
 
@@ -133,7 +132,6 @@ async function handleCommand(text) {
     return;
   }
 
-  // Default or /note: capture links or notes into spool/notes.jsonl for Web AI triage
   const noteBody = trimmed.startsWith("/note ") ? trimmed.slice(6).trim() : trimmed;
   const entry = {
     source: "telegram",
