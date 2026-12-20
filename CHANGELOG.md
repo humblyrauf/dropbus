@@ -2,6 +2,13 @@
 
 All notable changes to DropBus are documented in this file.
 
+## [0.3.0] - 2026-12-20
+
+### Added
+* **Redesigned Transit Dispatch UI (`web-ui/index.html`):** Industrial dispatch board with Night Shift Carbon and Daylight Paper themes, 3-rail live SVG transit map (Script rail, Local Model rail, Tier-2 Safety Bay siding), animated miniature bus shuttle, tactile Safety Bay clearance tickets, optional Web Audio relay sound toggle, ruled Dispatch Ledger, Run Inspector, and inline Quick Dispatch composer.
+* **Official Logo (`docs/assets/logo.svg`):** Compact hardware-port bus emblem SVG.
+* **README Security Callout:** Added prominent local-execution security warning directly under Quickstart.
+
 ## [0.2.0] - 2026-12-20
 
 ### Added

@@ -1,6 +1,6 @@
 {
   "name": "dropbus",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Zero-tunnel, sleep-safe, dual-lane async folder bus bridging any Web AI client to local models, CLIs, and scripts on a laptop or small setup, with a built-in Web Orchestrator and optional Telegram/webhook bridges.",
   "type": "module",
   "license": "MIT",

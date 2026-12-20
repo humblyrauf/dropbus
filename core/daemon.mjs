@@ -43,7 +43,7 @@ function writeJson(filePath, obj) {
 function updateHeartbeat() {
   writeJson(HEARTBEAT_FILE, {
     service: "dropbus",
-    version: "0.2.0",
+    version: "0.3.0",
     machine: cfg.machine_label || os.hostname(),
     pid: process.pid,
     lanes: laneBusy,

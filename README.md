@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/logo.svg" alt="DropBus Logo" width="84" />
+</p>
+
 # DropBus
 
 [![Node >= 18](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen.svg)](https://nodejs.org/)
@@ -67,6 +71,8 @@ To verify everything end-to-end (Tier-1 assertions, Tier-2 quarantine, and Web U
 npm test
 npm run check:privacy
 ```
+
+> **Security Note:** DropBus executes local commands on your machine. Treat your synced `spool/` folder like SSH access: never share it with untrusted accounts, never point it at a public folder, and keep the Tier-2 Safety Bay approval gate enabled. See [`docs/SECURITY_MODEL.md`](docs/SECURITY_MODEL.md) for the full threat model.
 
 ---
 

@@ -1,125 +1,1317 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DropBus Orchestrator</title>
+<title>DropBus Dispatch</title>
 <style>
-  :root { --bg: #0b0f17; --panel: #121826; --border: #232d42; --text: #e6edf7; --muted: #8b9bb4; --green: #22c55e; --amber: #f59e0b; --red: #ef4444; --blue: #3b82f6; }
-  * { box-sizing: border-box; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
-  header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 20px; }
-  .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
-  .pill { font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; background: #192235; border: 1px solid var(--border); color: var(--muted); }
-  .pill.online { border-color: var(--green); color: var(--green); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-  .col { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; min-height: 260px; }
-  .col h2 { margin: 0 0 12px; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); display: flex; justify-content: space-between; }
-  .card { background: #172033; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 0.85rem; }
-  .card.review { border-color: var(--amber); }
-  .card.pass { border-left: 3px solid var(--green); }
-  .card.fail { border-left: 3px solid var(--red); }
-  .meta { color: var(--muted); font-size: 0.75rem; margin-top: 4px; }
-  .actions { display: flex; gap: 8px; margin-top: 10px; }
-  button { cursor: pointer; border: none; border-radius: 6px; padding: 6px 12px; font-weight: 600; font-size: 0.78rem; }
-  .btn-approve { background: var(--green); color: #052e16; }
-  .btn-dismiss { background: #334155; color: var(--text); }
-  .btn-primary { background: var(--blue); color: #fff; }
-  pre { background: #090d14; padding: 8px; border-radius: 6px; overflow-x: auto; font-size: 0.75rem; color: #cbd5e1; max-height: 120px; }
+  :root {
+    /* Typography tokens (zero external network dependencies for offline local use) */
+    --font-display: "Space Grotesk", "Bahnschrift", "DIN Alternate", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Night Shift Carbon material palette */
+    --bg: oklch(14.5% 0.007 65);
+    --well: oklch(18.5% 0.008 65);
+    --well-deep: oklch(11.5% 0.006 65);
+    --hover: oklch(22% 0.009 65);
+    --ink: oklch(93% 0.008 85);
+    --ink-soft: oklch(76% 0.008 80);
+    --ink-muted: oklch(58% 0.008 75);
+    --rule-hair: oklch(26% 0.009 70);
+    --rule-heavy: oklch(86% 0.008 85);
+
+    /* Signal colours (used sparingly, strictly semantic) */
+    --signal-green: oklch(68% 0.160 152);
+    --signal-green-tint: oklch(68% 0.160 152 / 0.14);
+    --signal-green-ink: oklch(14% 0.025 152);
+    --signal-blue: oklch(68% 0.135 242);
+    --signal-blue-tint: oklch(68% 0.135 242 / 0.14);
+    --signal-amber: oklch(76% 0.155 76);
+    --signal-amber-tint: oklch(76% 0.155 76 / 0.14);
+    --signal-amber-ink: oklch(16% 0.030 76);
+    --signal-red: oklch(65% 0.185 24);
+    --signal-red-tint: oklch(65% 0.185 24 / 0.14);
+
+    --logo-body: oklch(93% 0.008 85);
+    --logo-cut: oklch(14.5% 0.007 65);
+    --rail-idle: oklch(29% 0.009 70);
+    --accent: var(--signal-green);
+  }
+
+  [data-theme="light"] {
+    /* Daylight Uncoated Paper material palette */
+    --bg: oklch(96.8% 0.007 86);
+    --well: oklch(93.5% 0.010 86);
+    --well-deep: oklch(90.5% 0.011 86);
+    --hover: oklch(91.5% 0.011 86);
+    --ink: oklch(16% 0.012 280);
+    --ink-soft: oklch(30% 0.011 280);
+    --ink-muted: oklch(48% 0.010 75);
+    --rule-hair: oklch(83% 0.010 85);
+    --rule-heavy: oklch(16% 0.012 280);
+
+    --signal-green: oklch(48% 0.135 152);
+    --signal-green-tint: oklch(48% 0.135 152 / 0.12);
+    --signal-green-ink: oklch(98% 0.005 86);
+    --signal-blue: oklch(48% 0.135 248);
+    --signal-blue-tint: oklch(48% 0.135 248 / 0.11);
+    --signal-amber: oklch(56% 0.145 72);
+    --signal-amber-tint: oklch(56% 0.145 72 / 0.13);
+    --signal-amber-ink: oklch(98% 0.005 86);
+    --signal-red: oklch(50% 0.175 24);
+    --signal-red-tint: oklch(50% 0.175 24 / 0.12);
+
+    --logo-body: oklch(16% 0.012 280);
+    --logo-cut: oklch(96.8% 0.007 86);
+    --rail-idle: oklch(78% 0.010 85);
+    --accent: var(--signal-green);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 24px 24px 48px;
+  }
+
+  /* Masthead */
+  .masthead {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 3px solid var(--rule-heavy);
+  }
+
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .emblem {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    background: var(--well);
+    border: 1px solid var(--rule-hair);
+    flex-shrink: 0;
+  }
+
+  .title-block { min-width: 0; }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.1;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+
+  .subtitle {
+    margin: 3px 0 0;
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+  }
+
+  .mast-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  button {
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ink);
+    background: var(--well);
+    border: 1px solid var(--rule-hair);
+    border-radius: 0;
+    padding: 8px 13px;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+  }
+
+  button:hover {
+    background: var(--hover);
+    border-color: var(--ink-muted);
+  }
+
+  button:active { transform: translateY(1px); }
+
+  button.primary {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+    font-weight: 600;
+  }
+  button.primary:hover {
+    opacity: 0.9;
+  }
+
+  button.stamp-btn {
+    background: var(--signal-green);
+    color: var(--signal-green-ink);
+    border-color: var(--signal-green);
+    font-weight: 600;
+  }
+  button.stamp-btn:hover {
+    opacity: 0.92;
+  }
+
+  button.toggled {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Hairline Telemetry Strip (no middle dots, no decorative status dots) */
+  .telemetry-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: 1px solid var(--rule-hair);
+    margin-bottom: 24px;
+  }
+  @media (max-width: 720px) {
+    .telemetry-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .tele-cell {
+    padding: 11px 14px 11px 0;
+    border-right: 1px solid var(--rule-hair);
+    padding-left: 14px;
+  }
+  .tele-cell:first-child { padding-left: 0; }
+  .tele-cell:last-child { border-right: none; }
+
+  .tele-label {
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+  }
+
+  .tele-val {
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    font-weight: 500;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .tele-val.is-online { color: var(--signal-green); }
+  .tele-val.is-preview { color: var(--signal-blue); }
+
+  /* Quick Dispatch Drawer */
+  .composer {
+    display: none;
+    background: var(--well);
+    border-top: 2px solid var(--rule-heavy);
+    border-bottom: 1px solid var(--rule-hair);
+    padding: 16px 18px;
+    margin-bottom: 24px;
+  }
+  .composer.open { display: block; }
+
+  .composer-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 12px;
+  }
+
+  .composer-title {
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .composer-form {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr) 120px;
+    gap: 10px;
+    align-items: center;
+  }
+  @media (max-width: 720px) {
+    .composer-form { grid-template-columns: 1fr; }
+  }
+
+  select, input[type="text"] {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    background: var(--well-deep);
+    color: var(--ink);
+    border: 1px solid var(--rule-hair);
+    border-radius: 0;
+    padding: 9px 11px;
+    width: 100%;
+  }
+
+  /* Transit Dispatch Board (The Soul Centerpiece) */
+  .transit-section {
+    margin-bottom: 24px;
+  }
+
+  .section-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+
+  .rail-note {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+  }
+
+  .transit-well {
+    background: var(--well);
+    border-top: 2px solid var(--rule-heavy);
+    border-bottom: 1px solid var(--rule-hair);
+    padding: 18px 16px 14px;
+    overflow-x: auto;
+  }
+
+  svg#dispatch-svg {
+    width: 100%;
+    min-width: 820px;
+    height: 210px;
+    display: block;
+  }
+
+  .rail-track {
+    fill: none;
+    stroke: var(--rail-idle);
+    stroke-width: 3;
+    stroke-linecap: square;
+    transition: stroke 0.2s ease, opacity 0.2s ease;
+  }
+  .rail-track.lit-green { stroke: var(--signal-green); }
+  .rail-track.lit-blue { stroke: var(--signal-blue); }
+  .rail-track.lit-amber { stroke: var(--signal-amber); stroke-dasharray: 7 5; }
+
+  .station-plate {
+    fill: var(--bg);
+    stroke: var(--rule-hair);
+    stroke-width: 1.5;
+    transition: stroke 0.2s ease, fill 0.2s ease;
+  }
+  .station-g { cursor: pointer; }
+  .station-g:hover .station-plate { stroke: var(--ink-muted); }
+  .station-g.state-green .station-plate { stroke: var(--signal-green); }
+  .station-g.state-blue .station-plate { stroke: var(--signal-blue); }
+  .station-g.state-amber .station-plate { stroke: var(--signal-amber); }
+
+  .st-code {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    fill: var(--ink-muted);
+  }
+  .st-name {
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+  .st-sub {
+    font-family: var(--font-body);
+    font-size: 11px;
+    fill: var(--ink-muted);
+  }
+  .st-count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    fill: var(--ink);
+    text-anchor: end;
+  }
+
+  .rail-key {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule-hair);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .key-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .key-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .key-bar {
+    width: 14px;
+    height: 3px;
+    display: inline-block;
+  }
+  .key-bar.green { background: var(--signal-green); }
+  .key-bar.blue { background: var(--signal-blue); }
+  .key-bar.amber { background: var(--signal-amber); }
+
+  /* Safety Bay Clearance Ticket (Tier-2 Approval) */
+  .safety-bay {
+    display: none;
+    margin-bottom: 24px;
+    background: var(--signal-amber-tint);
+    border-top: 3px solid var(--signal-amber);
+    border-bottom: 1px solid var(--signal-amber);
+    border-left: 6px solid var(--signal-amber);
+    padding: 16px 18px;
+  }
+  .safety-bay.open { display: block; }
+
+  .safety-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .safety-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .safety-sub {
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+  }
+
+  .ticket-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-top: 1px solid var(--rule-hair);
+  }
+  .ticket-row:first-of-type { border-top: none; padding-top: 2px; }
+
+  .ticket-id {
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+  .ticket-reason {
+    font-size: 0.8rem;
+    color: var(--signal-amber);
+    margin-top: 2px;
+  }
+  .ticket-cmd {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    background: var(--well-deep);
+    border: 1px solid var(--rule-hair);
+    padding: 5px 9px;
+    margin-top: 6px;
+    display: inline-block;
+    color: var(--ink);
+    word-break: break-all;
+  }
+
+  .ticket-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Lower Split: Dispatch Ledger + Inspector Well (zero cards inside cards) */
+  .workspace-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 28px;
+    border-top: 3px solid var(--rule-heavy);
+    padding-top: 18px;
+  }
+  @media (max-width: 900px) {
+    .workspace-split { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .ledger-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .tab-btn {
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    background: transparent;
+    border-color: transparent;
+    color: var(--ink-muted);
+  }
+  .tab-btn:hover { color: var(--ink); background: var(--well); border-color: var(--rule-hair); }
+  .tab-btn.active {
+    color: var(--ink);
+    background: var(--well);
+    border-color: var(--rule-hair);
+    font-weight: 600;
+  }
+
+  .ledger-table {
+    border-top: 1px solid var(--rule-hair);
+  }
+
+  .ledger-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) 82px 86px 76px;
+    gap: 10px;
+    align-items: center;
+    padding: 11px 8px;
+    border-bottom: 1px solid var(--rule-hair);
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+  }
+  .ledger-row:hover { background: var(--well); }
+  .ledger-row.selected {
+    background: var(--well);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  .row-job {
+    font-family: var(--font-mono);
+    font-size: 0.83rem;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .row-desc {
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    padding: 2px 7px;
+    display: inline-block;
+    text-align: center;
+    border: 1px solid var(--rule-hair);
+    color: var(--ink-soft);
+  }
+  .tag.script { border-color: var(--signal-green); color: var(--signal-green); background: var(--signal-green-tint); }
+  .tag.llm { border-color: var(--signal-blue); color: var(--signal-blue); background: var(--signal-blue-tint); }
+  .tag.pass { border-color: var(--signal-green); color: var(--signal-green); }
+  .tag.fail { border-color: var(--signal-red); color: var(--signal-red); background: var(--signal-red-tint); }
+  .tag.held { border-color: var(--signal-amber); color: var(--signal-amber); background: var(--signal-amber-tint); }
+  .tag.running { border-color: var(--signal-blue); color: var(--signal-blue); background: var(--signal-blue-tint); }
+
+  .row-time {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .empty-ledger {
+    padding: 26px 10px;
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    border-bottom: 1px solid var(--rule-hair);
+  }
+
+  /* Inspector Well */
+  .inspector-well {
+    background: var(--well);
+    border: 1px solid var(--rule-hair);
+    padding: 16px 18px;
+    min-height: 310px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .insp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule-hair);
+  }
+
+  .insp-title {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 600;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+
+  .spec-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--rule-hair);
+    border-bottom: 1px solid var(--rule-hair);
+  }
+  .spec-cell {
+    padding: 8px 10px 8px 0;
+  }
+  .spec-k { font-size: 0.74rem; color: var(--ink-muted); }
+  .spec-v { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 500; margin-top: 2px; }
+
+  .assert-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .assert-row {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    padding: 5px 8px;
+    background: var(--well-deep);
+    border-left: 2px solid var(--signal-green);
+  }
+  .assert-row.bad { border-left-color: var(--signal-red); }
+
+  pre.terminal {
+    margin: 0;
+    background: var(--well-deep);
+    border: 1px solid var(--rule-hair);
+    padding: 12px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    overflow-x: auto;
+    max-height: 170px;
+    white-space: pre-wrap;
+  }
+
+  .colophon {
+    margin-top: 26px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule-hair);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    button, .rail-track, .station-plate, .ledger-row { transition: none; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <div class="brand">DropBus Orchestrator</div>
-    <div class="meta" id="machine-meta">Connecting to local daemon...</div>
-  </div>
-  <div style="display:flex;gap:10px;align-items:center;">
-    <span class="pill" id="status-pill">OFFLINE</span>
-    <button class="btn-primary" onclick="enqueueDemo()">+ Queue Demo Job</button>
-  </div>
-</header>
+<div class="shell">
+  <!-- Masthead -->
+  <header class="masthead">
+    <div class="identity">
+      <div class="emblem" aria-label="DropBus Emblem">
+        <!-- Concept B Inline SVG: Hardware-Port Bus Emblem -->
+        <svg width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22 10H42L45 15H50C53.3 15 56 17.7 56 21V44C56 47.3 53.3 50 50 50H47V54H41V50H23V54H17V50H14C10.7 50 8 47.3 8 44V21C8 17.7 10.7 15 14 15H19L22 10Z" fill="var(--logo-body)"/>
+          <rect x="3" y="23" width="4" height="10" rx="2" fill="var(--logo-body)"/>
+          <rect x="57" y="23" width="4" height="10" rx="2" fill="var(--logo-body)"/>
+          <rect x="13" y="20" width="17.5" height="13" rx="2" fill="var(--logo-cut)"/>
+          <rect x="33.5" y="20" width="17.5" height="13" rx="2" fill="var(--logo-cut)"/>
+          <rect x="13" y="38" width="9" height="5.5" rx="2.75" fill="var(--signal-green)"/>
+          <rect x="42" y="38" width="9" height="5.5" rx="2.75" fill="var(--signal-green)"/>
+          <rect x="25" y="39" width="14" height="6" rx="2" fill="var(--logo-cut)"/>
+          <path d="M27.5 42H29M31.2 42H32.8M35 42H36.5" stroke="var(--logo-body)" stroke-width="1.6" stroke-linecap="round"/>
+          <rect x="10" y="57" width="44" height="3.2" rx="1.6" fill="var(--logo-body)"/>
+        </svg>
+      </div>
+      <div class="title-block">
+        <h1>DropBus</h1>
+        <p class="subtitle">Local dispatch board for sleep-safe AI and script runs</p>
+      </div>
+    </div>
 
-<div class="grid">
-  <div class="col"><h2>Needs Approval <span id="c-review">0</span></h2><div id="list-review"></div></div>
-  <div class="col"><h2>Inbox <span id="c-inbox">0</span></h2><div id="list-inbox"></div></div>
-  <div class="col"><h2>Active <span id="c-active">0</span></h2><div id="list-active"></div></div>
-  <div class="col"><h2>Completed <span id="c-outbox">0</span></h2><div id="list-outbox"></div></div>
+    <div class="mast-actions">
+      <button id="btn-sound" onclick="toggleSound()">Sound off</button>
+      <button id="btn-theme" onclick="toggleTheme()">Daylight</button>
+      <button class="primary" id="btn-compose" onclick="toggleComposer()">New dispatch</button>
+    </div>
+  </header>
+
+  <!-- Telemetry Strip -->
+  <section class="telemetry-strip" aria-label="Daemon telemetry">
+    <div class="tele-cell">
+      <div class="tele-label">Connection</div>
+      <div class="tele-val" id="tele-conn">Connecting</div>
+    </div>
+    <div class="tele-cell">
+      <div class="tele-label">Workstation</div>
+      <div class="tele-val" id="tele-host">my-laptop</div>
+    </div>
+    <div class="tele-cell">
+      <div class="tele-label">Active rails</div>
+      <div class="tele-val" id="tele-rails">All rails clear</div>
+    </div>
+    <div class="tele-cell">
+      <div class="tele-label">Local time</div>
+      <div class="tele-val" id="tele-clock">--:--:--</div>
+    </div>
+  </section>
+
+  <!-- Inline Quick Dispatch Drawer -->
+  <section class="composer" id="composer">
+    <div class="composer-head">
+      <h2 class="composer-title">Dispatch a local run</h2>
+      <button onclick="toggleComposer()">Close</button>
+    </div>
+    <div class="preset-row">
+      <button onclick="runPreset('script')">Preset: Summarize saved links (script, 0 tokens)</button>
+      <button onclick="runPreset('llm')">Preset: Refactor utils.js (Ollama 7B)</button>
+      <button onclick="runPreset('tier2')">Preset: Production release (triggers Safety Bay)</button>
+    </div>
+    <form class="composer-form" onsubmit="submitCustomDispatch(event)">
+      <select id="custom-lane" aria-label="Execution lane">
+        <option value="script">script lane</option>
+        <option value="llm">llm lane</option>
+      </select>
+      <input type="text" id="custom-cmd" placeholder="Command or prompt, e.g. python3 scripts/digest.py" required>
+      <button type="submit" class="primary">Send to spool</button>
+    </form>
+  </section>
+
+  <!-- Zone 1: Illuminated Transit Route -->
+  <section class="transit-section" aria-label="Live transit route">
+    <div class="section-bar">
+      <h2>Live route</h2>
+      <span class="rail-note" id="route-summary">Standing by for incoming spool files</span>
+    </div>
+
+    <div class="transit-well">
+      <svg id="dispatch-svg" viewBox="0 0 1000 210" xmlns="http://www.w3.org/2000/svg">
+        <!-- Main inbound track -->
+        <path id="track-in" class="rail-track" d="M 184 96 L 248 96"/>
+        <!-- Upper express branch: Script Rail -->
+        <path id="track-script-in" class="rail-track" d="M 412 80 L 456 80 L 486 42 L 516 42"/>
+        <path id="track-script-out" class="rail-track" d="M 706 42 L 736 42 L 766 80 L 800 80"/>
+        <!-- Middle branch: Local LLM Rail -->
+        <path id="track-llm-in" class="rail-track" d="M 412 104 L 516 104"/>
+        <path id="track-llm-out" class="rail-track" d="M 706 104 L 800 104"/>
+        <!-- Lower siding: Tier-2 Safety Bay -->
+        <path id="track-hold-in" class="rail-track" d="M 330 130 L 330 168 L 516 168"/>
+        <path id="track-hold-release" class="rail-track" d="M 706 168 L 752 168 L 752 104 L 800 104"/>
+
+        <!-- Live moving DropBus shuttle layer (zero orphan packets) -->
+        <g id="shuttle-layer"></g>
+
+        <!-- Station 1: Intake -->
+        <g class="station-g" id="st-intake" onclick="setFilter('all')">
+          <rect class="station-plate" x="14" y="58" width="170" height="74"/>
+          <text class="st-code" x="28" y="79">01 Intake</text>
+          <text class="st-name" x="28" y="99">Web AI &amp; Phone</text>
+          <text class="st-sub" x="28" y="117">Gemini, ChatGPT, Telegram</text>
+        </g>
+
+        <!-- Station 2: Synced Spool -->
+        <g class="station-g" id="st-spool" onclick="setFilter('active')">
+          <rect class="station-plate" x="248" y="58" width="164" height="74"/>
+          <text class="st-code" x="262" y="79">02 Folder bus</text>
+          <text class="st-count" id="svg-spool-count" x="398" y="79">0</text>
+          <text class="st-name" x="262" y="99">Synced spool</text>
+          <text class="st-sub" x="262" y="117">Sleep-safe JSON queue</text>
+        </g>
+
+        <!-- Station 3A: Express Script Rail -->
+        <g class="station-g" id="st-script" onclick="setFilter('active')">
+          <rect class="station-plate" x="516" y="14" width="190" height="56"/>
+          <text class="st-code" x="530" y="33">03a Express rail</text>
+          <text class="st-name" x="530" y="51">Script lane</text>
+          <text class="st-count" id="svg-script-state" x="692" y="33">idle</text>
+        </g>
+
+        <!-- Station 3B: Local LLM Rail -->
+        <g class="station-g" id="st-llm" onclick="setFilter('active')">
+          <rect class="station-plate" x="516" y="78" width="190" height="56"/>
+          <text class="st-code" x="530" y="97">03b Model rail</text>
+          <text class="st-name" x="530" y="115">Local LLM lane</text>
+          <text class="st-count" id="svg-llm-state" x="692" y="97">idle</text>
+        </g>
+
+        <!-- Station 3C: Safety Bay Siding -->
+        <g class="station-g" id="st-hold" onclick="setFilter('held')">
+          <rect class="station-plate" x="516" y="142" width="190" height="54"/>
+          <text class="st-code" x="530" y="161">03c Tier-2 siding</text>
+          <text class="st-count" id="svg-hold-count" x="692" y="161">0 held</text>
+          <text class="st-name" x="530" y="180">Safety bay</text>
+        </g>
+
+        <!-- Station 4: Verified Outbox -->
+        <g class="station-g" id="st-outbox" onclick="setFilter('completed')">
+          <rect class="station-plate" x="800" y="58" width="186" height="74"/>
+          <text class="st-code" x="814" y="79">04 Receipt</text>
+          <text class="st-count" id="svg-outbox-count" x="972" y="79">0</text>
+          <text class="st-name" x="814" y="99">Verified outbox</text>
+          <text class="st-sub" x="814" y="117">Checked JSON &amp; logs</text>
+        </g>
+      </svg>
+
+      <div class="rail-key">
+        <div class="key-items">
+          <span class="key-item"><i class="key-bar green"></i>Script rail (0 tokens)</span>
+          <span class="key-item"><i class="key-bar blue"></i>Local model rail</span>
+          <span class="key-item"><i class="key-bar amber"></i>Safety bay hold</span>
+        </div>
+        <div id="rail-hint">Select any station or ledger row to inspect</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Zone 2: Safety Bay Clearance Ticket (only visible when Tier-2 items are held) -->
+  <section class="safety-bay" id="safety-bay" aria-live="polite">
+    <div class="safety-top">
+      <h2 class="safety-title">Safety bay clearance required</h2>
+      <span class="safety-sub" id="safety-count">1 job held until stamped</span>
+    </div>
+    <div id="safety-tickets"></div>
+  </section>
+
+  <!-- Zone 3: Ruled Dispatch Ledger + Recessed Inspector Well -->
+  <section class="workspace-split">
+    <div>
+      <div class="ledger-head">
+        <h2>Dispatch ledger</h2>
+        <div class="filter-tabs" role="tablist">
+          <button class="tab-btn active" data-filter="all" onclick="setFilter('all')">All</button>
+          <button class="tab-btn" data-filter="active" onclick="setFilter('active')">Active</button>
+          <button class="tab-btn" data-filter="held" onclick="setFilter('held')">Held</button>
+          <button class="tab-btn" data-filter="completed" onclick="setFilter('completed')">Completed</button>
+        </div>
+      </div>
+
+      <div class="ledger-table" id="ledger-rows"></div>
+    </div>
+
+    <div>
+      <div class="ledger-head">
+        <h2>Run inspector</h2>
+        <span class="rail-note" id="insp-status-label">Ready</span>
+      </div>
+      <div class="inspector-well" id="inspector-well">
+        <div class="empty-ledger">Select any job in the ledger to inspect its assertions and terminal output.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="colophon">
+    <span>DropBus localhost dispatch board (127.0.0.1:4173)</span>
+    <span id="colophon-mode">Zero npm dependencies, sleep-safe folder queue</span>
+  </footer>
 </div>
 
 <script>
-async function refresh() {
-  try {
-    const res = await fetch('/api/state');
-    const s = await res.json();
-    const pill = document.getElementById('status-pill');
-    pill.textContent = 'ONLINE';
-    pill.className = 'pill online';
-    if (s.heartbeat) {
-      document.getElementById('machine-meta').textContent = `Host: ${s.heartbeat.machine} | PID: ${s.heartbeat.pid} | Updated: ${s.heartbeat.updated_at}`;
+let previewMode = false;
+let soundEnabled = false;
+let activeFilter = "all";
+let selectedId = "daily_link_digest";
+let audioCtx = null;
+
+// Realistic interactive state when opened standalone in Canvas
+const sim = {
+  heartbeat: {
+    version: "0.3.0",
+    machine: "thinkpad-x1",
+    pid: 4173,
+    lanes: { script: false, llm: false },
+    updated_at: new Date().toISOString()
+  },
+  inbox: [],
+  active: [],
+  review: [
+    {
+      file: "prod_release_v2.json",
+      data: {
+        job_id: "prod_release_v2",
+        lane: "script",
+        tier: 2,
+        cmd: "npm",
+        args: ["run", "publish", "--production"],
+        quarantine_reason: "Blocked pattern matched: publish --production",
+        quarantined_at: new Date(Date.now() - 45000).toISOString()
+      }
     }
-    renderCol('review', s.review, true);
-    renderCol('inbox', s.inbox, false);
-    renderCol('active', s.active, false);
-    renderOutbox(s.outbox);
-  } catch {
-    const pill = document.getElementById('status-pill');
-    pill.textContent = 'OFFLINE';
-    pill.className = 'pill';
+  ],
+  outbox: [
+    {
+      file: "daily_link_digest_result.json",
+      data: {
+        job_id: "daily_link_digest",
+        lane: "script",
+        tier: 1,
+        status: "PASS",
+        exit_code: 0,
+        assertions: {
+          ok: true,
+          checks: [
+            { type: "file_exists", target: "digest_2026_12_20.md", ok: true },
+            { type: "json_lte", key: "errors", limit: 0, actual: 0, ok: true }
+          ]
+        },
+        stdout_tail: "Read 3 saved links from spool/notes.jsonl\nWrote digest -> spool/artifacts/digest_2026_12_20.md\nCompleted in 1.4s (0 LLM tokens spent)",
+        finished_at: new Date(Date.now() - 120000).toISOString()
+      }
+    }
+  ]
+};
+
+function playTone(freq, duration = 0.06, type = "triangle") {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch {}
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById("btn-sound");
+  btn.textContent = soundEnabled ? "Sound on" : "Sound off";
+  btn.classList.toggle("toggled", soundEnabled);
+  if (soundEnabled) playTone(520, 0.05);
+}
+
+function toggleTheme() {
+  const root = document.documentElement;
+  const isDark = root.getAttribute("data-theme") === "dark";
+  root.setAttribute("data-theme", isDark ? "light" : "dark");
+  document.getElementById("btn-theme").textContent = isDark ? "Night shift" : "Daylight";
+  playTone(isDark ? 640 : 420, 0.04);
+}
+
+function toggleComposer() {
+  const el = document.getElementById("composer");
+  const open = el.classList.toggle("open");
+  document.getElementById("btn-compose").textContent = open ? "Hide dispatch" : "New dispatch";
+  if (open) document.getElementById("custom-cmd").focus();
+}
+
+function setFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === f));
+  if (previewMode) render(sim); else refresh();
+}
+
+// Animate a miniature Concept-B DropBus shuttle along the exact active rail
+function animateShuttle(trackId, signalVar, durationMs = 760) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const track = document.getElementById(trackId);
+  const layer = document.getElementById("shuttle-layer");
+  if (!track || !layer) return;
+
+  const totalLen = track.getTotalLength();
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.innerHTML = `
+    <rect x="-11" y="-7" width="22" height="14" rx="2" fill="var(--ink)" stroke="var(--bg)" stroke-width="1.5"/>
+    <rect x="6" y="-4" width="3" height="8" rx="1" fill="var(${signalVar})"/>
+  `;
+  layer.appendChild(g);
+
+  const start = performance.now();
+  function step(now) {
+    const t = Math.min(1, (now - start) / durationMs);
+    const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    const pt = track.getPointAtLength(eased * totalLen);
+    g.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+    if (t < 1) requestAnimationFrame(step);
+    else g.remove();
+  }
+  requestAnimationFrame(step);
+}
+
+function formatShortTime(iso) {
+  if (!iso) return "";
+  try {
+    return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  } catch { return ""; }
+}
+
+function esc(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function render(s) {
+  // Telemetry
+  const conn = document.getElementById("tele-conn");
+  conn.textContent = previewMode ? "Interactive preview" : "Daemon online";
+  conn.className = "tele-val " + (previewMode ? "is-preview" : "is-online");
+  document.getElementById("tele-host").textContent = s.heartbeat?.machine || "local-host";
+
+  const scriptBusy = Boolean(s.heartbeat?.lanes?.script || s.active.some(a => (a.data?.lane || "script") === "script"));
+  const llmBusy = Boolean(s.heartbeat?.lanes?.llm || s.active.some(a => a.data?.lane === "llm"));
+  const heldCount = s.review.length;
+
+  const railsEl = document.getElementById("tele-rails");
+  if (scriptBusy && llmBusy) railsEl.textContent = "Script + LLM active";
+  else if (scriptBusy) railsEl.textContent = "Script rail running";
+  else if (llmBusy) railsEl.textContent = "Local LLM running";
+  else if (heldCount > 0) railsEl.textContent = `${heldCount} held in safety bay`;
+  else railsEl.textContent = "All rails clear";
+
+  document.getElementById("route-summary").textContent = heldCount > 0
+    ? `Safety brake engaged for ${heldCount} Tier-2 job${heldCount > 1 ? "s" : ""}`
+    : (scriptBusy || llmBusy ? "Dispatch in transit along local rail" : "Laptop standing by for incoming spool files");
+
+  // SVG Station states
+  document.getElementById("svg-spool-count").textContent = s.inbox.length;
+  document.getElementById("svg-outbox-count").textContent = s.outbox.length;
+  document.getElementById("svg-script-state").textContent = scriptBusy ? "running" : "idle";
+  document.getElementById("svg-llm-state").textContent = llmBusy ? "running" : "idle";
+  document.getElementById("svg-hold-count").textContent = `${heldCount} held`;
+
+  document.getElementById("st-script").className.baseVal = "station-g" + (scriptBusy ? " state-green" : "");
+  document.getElementById("st-llm").className.baseVal = "station-g" + (llmBusy ? " state-blue" : "");
+  document.getElementById("st-hold").className.baseVal = "station-g" + (heldCount > 0 ? " state-amber" : "");
+
+  document.getElementById("track-script-in").className.baseVal = "rail-track" + (scriptBusy ? " lit-green" : "");
+  document.getElementById("track-llm-in").className.baseVal = "rail-track" + (llmBusy ? " lit-blue" : "");
+  document.getElementById("track-hold-in").className.baseVal = "rail-track" + (heldCount > 0 ? " lit-amber" : "");
+
+  // Safety Bay Clearance Tickets
+  const bay = document.getElementById("safety-bay");
+  if (heldCount > 0) {
+    bay.classList.add("open");
+    document.getElementById("safety-count").textContent = `${heldCount} job${heldCount > 1 ? "s" : ""} paused until stamped`;
+    document.getElementById("safety-tickets").innerHTML = s.review.map(it => {
+      const d = it.data || {};
+      const cmdStr = [d.cmd, ...(d.args || [])].filter(Boolean).join(" ") || d.prompt || "Local command";
+      return `
+        <div class="ticket-row">
+          <div>
+            <div class="ticket-id">${esc(d.job_id || it.file)}</div>
+            <div class="ticket-reason">${esc(d.quarantine_reason || "Tier-2 human clearance required")}</div>
+            <div class="ticket-cmd">${esc(cmdStr)}</div>
+          </div>
+          <div class="ticket-actions">
+            <button class="stamp-btn" onclick="stampJob('approve', '${esc(it.file)}')">Stamp &amp; dispatch</button>
+            <button onclick="stampJob('dismiss', '${esc(it.file)}')">Dismiss</button>
+          </div>
+        </div>`;
+    }).join("");
+  } else {
+    bay.classList.remove("open");
+  }
+
+  // Unified Dispatch Ledger
+  const allRows = [
+    ...s.active.map(x => ({ id: x.data?.job_id || x.file, bucket: "active", state: "running", lane: x.data?.lane || "script", desc: [x.data?.cmd, ...(x.data?.args || [])].filter(Boolean).join(" ") || x.data?.prompt || "Running", time: formatShortTime(new Date().toISOString()), raw: x })),
+    ...s.inbox.map(x => ({ id: x.data?.job_id || x.file, bucket: "active", state: "queued", lane: x.data?.lane || "script", desc: "Waiting in spool/inbox", time: "queued", raw: x })),
+    ...s.review.map(x => ({ id: x.data?.job_id || x.file, bucket: "held", state: "held", lane: x.data?.lane || "script", desc: x.data?.quarantine_reason || "Held in safety bay", time: formatShortTime(x.data?.quarantined_at), raw: x })),
+    ...s.outbox.map(x => ({ id: x.data?.job_id || x.file, bucket: "completed", state: (x.data?.status || "PASS").toLowerCase(), lane: x.data?.lane || "script", desc: (x.data?.stdout_tail || "").split("\n")[0] || `Exit ${x.data?.exit_code ?? 0}`, time: formatShortTime(x.data?.finished_at), raw: x }))
+  ];
+
+  const filtered = activeFilter === "all" ? allRows : allRows.filter(r => r.bucket === activeFilter);
+  const ledgerEl = document.getElementById("ledger-rows");
+  if (filtered.length === 0) {
+    ledgerEl.innerHTML = `<div class="empty-ledger">No dispatches in this view. Open New dispatch above to test a rail.</div>`;
+  } else {
+    ledgerEl.innerHTML = filtered.map(r => `
+      <div class="ledger-row ${selectedId === r.id ? "selected" : ""}" onclick="selectJob('${esc(r.id)}')">
+        <div style="min-width:0;">
+          <div class="row-job">${esc(r.id)}</div>
+          <div class="row-desc">${esc(r.desc)}</div>
+        </div>
+        <div><span class="tag ${esc(r.lane)}">${esc(r.lane)}</span></div>
+        <div><span class="tag ${esc(r.state)}">${esc(r.state)}</span></div>
+        <div class="row-time">${esc(r.time)}</div>
+      </div>`).join("");
+  }
+
+  renderInspector(allRows);
+}
+
+function renderInspector(allRows) {
+  const row = allRows.find(r => r.id === selectedId) || allRows[0];
+  const well = document.getElementById("inspector-well");
+  const statusLabel = document.getElementById("insp-status-label");
+  if (!row) {
+    statusLabel.textContent = "Empty";
+    well.innerHTML = `<div class="empty-ledger">Waiting for your first dispatch.</div>`;
+    return;
+  }
+  selectedId = row.id;
+  const d = row.raw.data || {};
+  statusLabel.textContent = row.state;
+
+  const checks = (d.assertions?.checks || []).map(c => `
+    <div class="assert-row ${c.ok ? "" : "bad"}">
+      <span>${esc(c.type)} (${esc(c.target || c.key || "")})</span>
+      <span>${c.ok ? "pass" : "fail"}</span>
+    </div>`).join("");
+
+  const logText = d.stdout_tail || d.stderr_tail || d.quarantine_reason || "Job is currently moving through the local rail...";
+  well.innerHTML = `
+    <div class="insp-head">
+      <div class="insp-title">${esc(row.id)}</div>
+      <span class="tag ${esc(row.state)}">${esc(row.state)}</span>
+    </div>
+    <div class="spec-list">
+      <div class="spec-cell">
+        <div class="spec-k">Execution rail</div>
+        <div class="spec-v">${esc(d.lane || "script")}</div>
+      </div>
+      <div class="spec-cell">
+        <div class="spec-k">Exit code</div>
+        <div class="spec-v">${d.exit_code ?? "pending"}</div>
+      </div>
+    </div>
+    ${checks ? `<div class="assert-list">${checks}</div>` : ""}
+    <div>
+      <div class="spec-k" style="margin-bottom:6px;">Output log</div>
+      <pre class="terminal">${esc(logText)}</pre>
+    </div>`;
+}
+
+function selectJob(id) {
+  selectedId = id;
+  if (previewMode) render(sim); else refresh();
+}
+
+async function stampJob(action, file) {
+  if (!previewMode) {
+    await fetch(`/api/${action}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ file })
+    });
+    playTone(action === "approve" ? 680 : 280, 0.06);
+    refresh();
+    return;
+  }
+  const idx = sim.review.findIndex(r => r.file === file);
+  if (idx === -1) return;
+  const item = sim.review.splice(idx, 1)[0];
+  if (action === "dismiss") {
+    playTone(260, 0.06);
+    render(sim);
+    return;
+  }
+  playTone(680, 0.06);
+  animateShuttle("track-hold-release", "--signal-green", 700);
+  dispatchSimulated({ ...item.data, approved_by_user: true }, true);
+}
+
+function runPreset(kind) {
+  const tag = Date.now().toString().slice(-4);
+  if (kind === "script") {
+    enqueue({
+      job_id: `link_digest_${tag}`,
+      lane: "script",
+      tier: 1,
+      cmd: "python3",
+      args: ["scripts/summarize_notes.py"]
+    });
+  } else if (kind === "llm") {
+    enqueue({
+      job_id: `ollama_refactor_${tag}`,
+      lane: "llm",
+      runner: "ollama",
+      tier: 1,
+      prompt: "Refactor utils.js to zero-dependency ESM"
+    });
+  } else {
+    enqueue({
+      job_id: `release_prod_${tag}`,
+      lane: "script",
+      tier: 2,
+      cmd: "npm",
+      args: ["run", "publish", "--production"],
+      quarantine_reason: "Blocked pattern matched: publish --production"
+    });
   }
 }
 
-function renderCol(id, items, isReview) {
-  document.getElementById('c-' + id).textContent = items.length;
-  const el = document.getElementById('list-' + id);
-  el.innerHTML = items.length ? items.map(it => `
-    <div class="card ${isReview ? 'review' : ''}">
-      <strong>${it.data?.job_id || it.file}</strong>
-      <div class="meta">Lane: ${it.data?.lane || 'script'} | Tier: ${it.data?.tier ?? 2}</div>
-      ${it.data?.quarantine_reason ? `<div class="meta" style="color:#f59e0b">${it.data.quarantine_reason}</div>` : ''}
-      ${isReview ? `<div class="actions">
-        <button class="btn-approve" onclick="act('/api/approve', '${it.file}')">APPROVE</button>
-        <button class="btn-dismiss" onclick="act('/api/dismiss', '${it.file}')">DISMISS</button>
-      </div>` : ''}
-    </div>
-  `).join('') : '<div class="meta">Empty</div>';
+function submitCustomDispatch(e) {
+  e.preventDefault();
+  const lane = document.getElementById("custom-lane").value;
+  const raw = document.getElementById("custom-cmd").value.trim();
+  if (!raw) return;
+  const tag = Date.now().toString().slice(-4);
+  const parts = raw.split(/\s+/);
+  const job = lane === "llm"
+    ? { job_id: `prompt_${tag}`, lane: "llm", runner: "ollama", tier: 1, prompt: raw }
+    : { job_id: `run_${tag}`, lane: "script", tier: /rm\s+-rf|publish\s+--production|force/i.test(raw) ? 2 : 1, cmd: parts[0], args: parts.slice(1) };
+  if (job.tier === 2) job.quarantine_reason = "Flagged by safety scanner";
+  document.getElementById("custom-cmd").value = "";
+  enqueue(job);
 }
 
-function renderOutbox(items) {
-  document.getElementById('c-outbox').textContent = items.length;
-  const el = document.getElementById('list-outbox');
-  el.innerHTML = items.length ? items.map(it => `
-    <div class="card ${it.data?.status === 'PASS' ? 'pass' : 'fail'}">
-      <strong>${it.data?.job_id || it.file}</strong> (${it.data?.status || '?'})
-      <div class="meta">Exit: ${it.data?.exit_code} | Assertions: ${it.data?.assertions?.ok ? 'OK' : 'FAIL'}</div>
-      ${it.data?.stdout_tail ? `<pre>${it.data.stdout_tail.replace(/</g, '&lt;')}</pre>` : ''}
-    </div>
-  `).join('') : '<div class="meta">No results yet</div>';
+async function enqueue(job) {
+  if (!previewMode) {
+    await fetch("/api/enqueue", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(job)
+    });
+    playTone(540, 0.05);
+    refresh();
+    return;
+  }
+  playTone(540, 0.05);
+  if (job.tier >= 2 && !job.approved_by_user) {
+    animateShuttle("track-in", "--signal-amber", 520);
+    setTimeout(() => animateShuttle("track-hold-in", "--signal-amber", 620), 460);
+    setTimeout(() => {
+      sim.review.unshift({ file: `${job.job_id}.json`, data: { ...job, quarantined_at: new Date().toISOString() } });
+      selectedId = job.job_id;
+      playTone(340, 0.08);
+      render(sim);
+    }, 950);
+    return;
+  }
+  dispatchSimulated(job, false);
 }
 
-async function act(endpoint, file) {
-  await fetch(endpoint, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ file }) });
-  refresh();
+function dispatchSimulated(job, fromHold) {
+  const lane = job.lane === "llm" ? "llm" : "script";
+  const sig = lane === "llm" ? "--signal-blue" : "--signal-green";
+  const trackIn = lane === "llm" ? "track-llm-in" : "track-script-in";
+  const trackOut = lane === "llm" ? "track-llm-out" : "track-script-out";
+
+  if (!fromHold) animateShuttle("track-in", sig, 480);
+  setTimeout(() => {
+    animateShuttle(trackIn, sig, 620);
+    sim.active.unshift({ file: `${job.job_id}.json`, data: job });
+    sim.heartbeat.lanes[lane] = true;
+    selectedId = job.job_id;
+    render(sim);
+  }, fromHold ? 150 : 420);
+
+  setTimeout(() => {
+    sim.active = sim.active.filter(a => a.data.job_id !== job.job_id);
+    sim.heartbeat.lanes[lane] = false;
+    animateShuttle(trackOut, "--signal-green", 620);
+    playTone(760, 0.06);
+    sim.outbox.unshift({
+      file: `${job.job_id}_result.json`,
+      data: {
+        job_id: job.job_id,
+        lane,
+        tier: job.tier,
+        status: "PASS",
+        exit_code: 0,
+        assertions: {
+          ok: true,
+          checks: [
+            { type: "file_exists", target: `${job.job_id}_report.json`, ok: true },
+            { type: "json_equals", key: "ok", expected: true, actual: true, ok: true }
+          ]
+        },
+        stdout_tail: lane === "llm"
+          ? `[ollama: qwen2.5-coder:7b] Prompt: ${job.prompt}\nApplied clean diff locally in 2.8s.\nAll assertions verified.`
+          : `[script rail] Ran ${job.cmd} ${(job.args || []).join(" ")}\nVerified artifact written to spool/artifacts (0 tokens spent).`,
+        finished_at: new Date().toISOString()
+      }
+    });
+    selectedId = job.job_id;
+    render(sim);
+  }, 1900);
 }
 
-async function enqueueDemo() {
-  const id = 'web_demo_' + Date.now().toString().slice(-5);
-  await fetch('/api/enqueue', {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({
-      job_id: id,
-      lane: 'script',
-      tier: 1,
-      cmd: 'node',
-      args: ['-e', "console.log('Hello from DropBus Web UI!');"]
-    })
-  });
-  refresh();
+async function refresh() {
+  try {
+    const res = await fetch("/api/state", { cache: "no-store" });
+    if (!res.ok) throw new Error("offline");
+    const s = await res.json();
+    previewMode = false;
+    render(s);
+  } catch {
+    previewMode = true;
+    render(sim);
+  }
 }
 
+function tickClock() {
+  document.getElementById("tele-clock").textContent = new Date().toLocaleTimeString([], { hour12: false });
+}
+
+tickClock();
+setInterval(tickClock, 1000);
 refresh();
-setInterval(refresh, 2500);
+setInterval(() => { if (!previewMode) refresh(); }, 2500);
 </script>
 </body>
 </html>
