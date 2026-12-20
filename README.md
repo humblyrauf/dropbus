@@ -11,7 +11,7 @@
 
 **A zero-tunnel, sleep-safe, dual-lane async folder bus that bridges any Web AI client (Gemini, ChatGPT, Claude) to your local models, CLIs, and scripts, built to run effortlessly on an everyday laptop, mini-PC, or small setup.**
 
-Drop JSON jobs into a synced folder (Google Drive, Syncthing, Dropbox, OneDrive, or a local directory). DropBus executes them on your machine using two isolated lanes (`script` and `llm`), quarantines risky actions behind a human approval gate, verifies output artifacts with deterministic assertions, and lets you monitor or approve runs from the built-in Web Orchestrator or from your phone via Telegram, ntfy.sh, Discord, or Slack.
+Connect your Web AI client to a synced folder (Google Drive, Syncthing, Dropbox, or OneDrive). Your AI drops JSON jobs into `spool/inbox/`, DropBus executes them on your machine using two isolated lanes (`script` and `llm`), quarantines risky actions behind a human approval gate, verifies output artifacts with deterministic assertions, and lets you monitor or approve runs from the built-in Web Orchestrator or from your phone via Telegram, ntfy.sh, Discord, or Slack.
 
 ![DropBus Web Orchestrator](docs/assets/orchestrator-preview.png)
 
@@ -45,29 +45,47 @@ See [`docs/LAPTOP_AND_SMALL_SETUP.md`](docs/LAPTOP_AND_SMALL_SETUP.md) for Windo
 
 ---
 
-## 3-Step Quickstart
+## Quickstart (3 Steps)
+
+### 1. Start DropBus & Point It at a Synced Folder
 
 ```bash
-# 1. Clone the repo (zero npm install needed)
+# Clone the repo (zero npm install needed)
 git clone https://github.com/humblyrauf/dropbus.git
 cd dropbus
 
-# 2. Create your local config and start the daemon + Web Orchestrator
+# Create your local config
 cp dropbus.config.example.json dropbus.config.json
+```
+
+Open `dropbus.config.json` and point `spool_dir` at a folder synced with your Web AI client (for example, `My Drive/DropBus/spool` via Google Drive for Desktop, or Dropbox, OneDrive, or Syncthing; see [`docs/TRANSPORT_SETUP.md`](docs/TRANSPORT_SETUP.md)). Leave it as `./spool` if you only want a local-only test first.
+
+Start the daemon and built-in Web Orchestrator:
+
+```bash
 npm start
 ```
 
-3. Open **`http://127.0.0.1:4173`** in your browser, then drop a sample job into the inbox:
+DropBus immediately creates the `spool/` queue folders and writes `spool/state/heartbeat.json` so your Web AI client can verify your machine is online.
+
+### 2. Connect Your Web AI Client (Gemini, Claude, or ChatGPT)
+
+Give your Web AI client the bridge instructions in [`client-bridge/SYSTEM_PROMPT.md`](client-bridge/SYSTEM_PROMPT.md) (paste it into a Gemini Gem, Claude Project, or ChatGPT Custom Instructions, or share this repo directly) along with your synced `spool/` folder path.
+
+Then send your first prompt to the Web AI:
+
+> *"Check `spool/state/heartbeat.json` to confirm my local machine is online, then dispatch a safe Tier-1 test job to `spool/inbox/` and read the verified result from `spool/outbox/`."*
+
+See [`docs/CLIENT_SETUP.md`](docs/CLIENT_SETUP.md) for client-specific tips.
+
+### 3. Watch & Approve Runs in the Web Orchestrator
+
+Open **`http://127.0.0.1:4173`** in your browser to watch AI-dispatched jobs move across the 3-rail Transit Dispatch view, inspect live logs, and approve or dismiss any Tier-2 jobs quarantined in the Safety Bay.
+
+*(Optional offline smoke test without a Web AI client)*:
 
 ```bash
 cp examples/01_python_script_job.json spool/inbox/
-```
-
-DropBus executes the job in the `script` lane, verifies its assertions, writes the result to `spool/outbox/`, and updates the Web Orchestrator live.
-
-To verify everything end-to-end (Tier-1 assertions, Tier-2 quarantine, and Web UI approval):
-
-```bash
 npm test
 npm run check:privacy
 ```
@@ -78,32 +96,7 @@ npm run check:privacy
 
 ## Architecture
 
-```text
-  Web AI Client (Gemini / ChatGPT / Claude)       Phone / Remote (Telegram / ntfy / Discord / Slack)
-                     |                                                      |
-                     v                                                      v
-         Synced Folder (Drive / Syncthing / Dropbox)             Optional Zero-Port Bridge
-                     |                                                      |
-                     +----------------------+-------------------------------+
-                                            v
-                                  [  spool/inbox/  ]
-                                            |
-                             +--------------+--------------+
-                             |                             |
-                      Tier-1 (Safe)               Tier-2 (Guarded)
-                             |                             |
-                             v                             v
-                   Dual-Lane Executor               spool/review/
-                  /                  \             (Approve in Web UI
-           script lane           llm lane           or via Telegram)
-        (Python/Node/CLI)   (Ollama/Claude/Codex)
-                  \                  /
-                   v                v
-            Deterministic Assertions
-                       |
-                       v
-               [ spool/outbox/ ]  +  [ spool/artifacts/ ]
-```
+![DropBus Architecture](docs/assets/architecture.svg)
 
 ---
 

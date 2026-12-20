@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="560" viewBox="0 0 1160 560" fill="none" role="img" aria-label="DropBus Architecture Diagram">
+  <defs>
+    <pattern id="dotgrid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#2A3038" opacity="0.55"/>
+    </pattern>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#38BDF8"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#22C55E"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#F59E0B"/>
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Outer Night Shift Carbon Frame -->
+  <rect x="0.75" y="0.75" width="1158.5" height="558.5" rx="16" fill="#0D0E10" stroke="#262A30" stroke-width="1.5"/>
+  <rect x="2" y="60" width="1156" height="444" fill="url(#dotgrid)"/>
+
+  <!-- Header Bar -->
+  <path d="M1 16 C1 7.7 7.7 1 16 1 H1144 C1152.3 1 1159 7.7 1159 16 V60 H1 Z" fill="#121418"/>
+  <line x1="1" y1="60" x2="1159" y2="60" stroke="#262A30" stroke-width="1.2"/>
+
+  <!-- Mini DropBus Logo -->
+  <g transform="translate(24 14) scale(0.25)">
+    <rect width="128" height="128" rx="24" fill="#181C22" stroke="#2E343D" stroke-width="4"/>
+    <g transform="translate(16 16) scale(1.5)">
+      <path d="M22 10H42L45 15H50C53.3 15 56 17.7 56 21V44C56 47.3 53.3 50 50 50H47V54H41V50H23V54H17V50H14C10.7 50 8 47.3 8 44V21C8 17.7 10.7 15 14 15H19L22 10Z" fill="#EEF4FC"/>
+      <rect x="13" y="20" width="17.5" height="13" rx="2" fill="#0D0E10"/>
+      <rect x="33.5" y="20" width="17.5" height="13" rx="2" fill="#0D0E10"/>
+      <rect x="13" y="38" width="9" height="5.5" rx="2.75" fill="#22C55E"/>
+      <rect x="42" y="38" width="9" height="5.5" rx="2.75" fill="#22C55E"/>
+      <rect x="10" y="57" width="44" height="3.2" rx="1.6" fill="#EEF4FC"/>
+    </g>
+  </g>
+
+  <text x="68" y="30" class="sans" font-size="14" font-weight="700" fill="#EEF4FC" letter-spacing="0.8">DROPBUS ARCHITECTURE</text>
+  <text x="68" y="47" class="mono" font-size="11" fill="#8B949E">Zero-Tunnel  ·  Sleep-Safe  ·  Dual-Lane Async Folder Bus</text>
+
+  <!-- Header Badges -->
+  <rect x="752" y="18" width="106" height="24" rx="12" fill="#0E2538" stroke="#1E4D6B" stroke-width="1"/>
+  <text x="805" y="34" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#38BDF8">ZERO PORTS</text>
+
+  <rect x="868" y="18" width="136" height="24" rx="12" fill="#0D2818" stroke="#1A5232" stroke-width="1"/>
+  <text x="936" y="34" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#22C55E">0-TOKEN SCRIPTS</text>
+
+  <rect x="1014" y="18" width="122" height="24" rx="12" fill="#2B1F0B" stroke="#664812" stroke-width="1"/>
+  <text x="1075" y="34" text-anchor="middle" class="mono" font-size="10.5" font-weight="600" fill="#F59E0B">TIER-2 GUARDED</text>
+
+  <!-- ============================================================ -->
+  <!-- COLUMN 1: CLIENTS & INTAKE (x=24..244, w=220)                -->
+  <!-- ============================================================ -->
+  <!-- Card 1A: Web AI Client -->
+  <rect x="24" y="84" width="220" height="190" rx="12" fill="#14181E" stroke="#2D3540" stroke-width="1.4"/>
+  <path d="M24 96 C24 89.4 29.4 84 36 84 H232 C238.6 84 244 89.4 244 96 V98 H24 Z" fill="#38BDF8"/>
+  <text x="40" y="118" class="mono" font-size="10" font-weight="600" fill="#38BDF8" letter-spacing="0.8">1. CLOUD BRAIN</text>
+  <text x="40" y="142" class="sans" font-size="17" font-weight="700" fill="#EEF4FC">Web AI Client</text>
+  <text x="40" y="163" class="sans" font-size="12" fill="#9DA7B3">Gemini · Claude · ChatGPT</text>
+
+  <rect x="40" y="178" width="188" height="32" rx="6" fill="#0D1117" stroke="#262C36" stroke-width="1"/>
+  <text x="134" y="198" text-anchor="middle" class="mono" font-size="10.5" fill="#C9D1D9">client-bridge/SYSTEM_PROMPT</text>
+
+  <text x="40" y="232" class="sans" font-size="11.5" fill="#8B949E">• Drops JSON jobs to inbox/</text>
+  <text x="40" y="251" class="sans" font-size="11.5" fill="#8B949E">• Reads PASS/FAIL + heartbeat</text>
+
+  <!-- Card 1B: Phone / Remote Channels -->
+  <rect x="24" y="302" width="220" height="180" rx="12" fill="#12151A" stroke="#2D3540" stroke-width="1.3" stroke-dasharray="5 4"/>
+  <text x="40" y="328" class="mono" font-size="10" font-weight="600" fill="#8B949E" letter-spacing="0.8">OPTIONAL · ZERO-PORT</text>
+  <text x="40" y="352" class="sans" font-size="16" font-weight="700" fill="#EEF4FC">Remote Channels</text>
+  <text x="40" y="373" class="sans" font-size="12" fill="#9DA7B3">Telegram Bot (long-polling)</text>
+  <text x="40" y="392" class="sans" font-size="12" fill="#9DA7B3">ntfy.sh · Discord · Slack</text>
+
+  <rect x="40" y="410" width="188" height="28" rx="6" fill="#0D1117" stroke="#262C36" stroke-width="1"/>
+  <text x="134" y="428" text-anchor="middle" class="mono" font-size="10.5" fill="#F59E0B">/status · /approve · /note</text>
+  <text x="40" y="462" class="sans" font-size="11.5" fill="#8B949E">Captures links -> notes.jsonl</text>
+
+  <!-- ============================================================ -->
+  <!-- COLUMN 2: SYNCED SPOOL FOLDER (x=312..516, w=204)            -->
+  <!-- ============================================================ -->
+  <rect x="312" y="84" width="204" height="398" rx="12" fill="#12161C" stroke="#2D3540" stroke-width="1.4"/>
+  <text x="328" y="109" class="mono" font-size="10.5" font-weight="700" fill="#38BDF8" letter-spacing="0.8">2. SYNCED SPOOL</text>
+  <text x="328" y="128" class="sans" font-size="11.5" fill="#8B949E">Drive · Syncthing · Dropbox</text>
+
+  <!-- spool/inbox/ -->
+  <rect x="326" y="144" width="176" height="58" rx="8" fill="#161C24" stroke="#263140" stroke-width="1.2"/>
+  <circle cx="342" cy="164" r="4" fill="#38BDF8"/>
+  <text x="353" y="168" class="mono" font-size="12" font-weight="600" fill="#EEF4FC">spool/inbox/</text>
+  <text x="342" y="188" class="sans" font-size="11" fill="#8B949E">Queued JSON job specs</text>
+
+  <!-- spool/review/ -->
+  <rect x="326" y="216" width="176" height="58" rx="8" fill="#1E1910" stroke="#594114" stroke-width="1.2"/>
+  <circle cx="342" cy="236" r="4" fill="#F59E0B"/>
+  <text x="353" y="240" class="mono" font-size="12" font-weight="600" fill="#FDE68A">spool/review/</text>
+  <text x="342" y="260" class="sans" font-size="11" fill="#D4A959">Tier-2 Safety Bay hold</text>
+
+  <!-- spool/outbox/ -->
+  <rect x="326" y="288" width="176" height="58" rx="8" fill="#111F17" stroke="#1E4D32" stroke-width="1.2"/>
+  <circle cx="342" cy="308" r="4" fill="#22C55E"/>
+  <text x="353" y="312" class="mono" font-size="12" font-weight="600" fill="#BBF7D0">spool/outbox/</text>
+  <text x="342" y="332" class="sans" font-size="11" fill="#7CC998">Verified JSON results</text>
+
+  <!-- spool/state/ -->
+  <rect x="326" y="360" width="176" height="58" rx="8" fill="#161C24" stroke="#263140" stroke-width="1.2"/>
+  <circle cx="342" cy="380" r="4" fill="#38BDF8"/>
+  <text x="353" y="384" class="mono" font-size="12" font-weight="600" fill="#EEF4FC">spool/state/</text>
+  <text x="342" y="404" class="sans" font-size="11" fill="#8B949E">heartbeat + live_status</text>
+
+  <!-- Sleep-safe footer pill -->
+  <rect x="326" y="434" width="176" height="32" rx="6" fill="#0D1117" stroke="#222832" stroke-width="1"/>
+  <text x="414" y="454" text-anchor="middle" class="mono" font-size="10.5" fill="#9DA7B3">Survives laptop sleep</text>
+
+  <!-- ============================================================ -->
+  <!-- COLUMN 3: LOCAL WORKER DAEMON (x=584..876, w=292)            -->
+  <!-- ============================================================ -->
+  <rect x="584" y="84" width="292" height="398" rx="12" fill="#12161C" stroke="#2D3540" stroke-width="1.4"/>
+  <path d="M584 96 C584 89.4 589.4 84 596 84 H864 C870.6 84 876 89.4 876 96 V98 H584 Z" fill="#22C55E"/>
+  <text x="600" y="114" class="mono" font-size="10.5" font-weight="700" fill="#22C55E" letter-spacing="0.8">3. LOCAL DAEMON (NODE &gt;= 18)</text>
+  <text x="600" y="132" class="sans" font-size="11.5" fill="#8B949E">&lt; 35 MB RAM · 0 npm deps · Runs on any laptop</text>
+
+  <!-- Policy Gate Box -->
+  <rect x="600" y="148" width="260" height="50" rx="8" fill="#161C24" stroke="#303846" stroke-width="1.2"/>
+  <text x="730" y="169" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#EEF4FC">Tier Policy Router</text>
+  <text x="730" y="187" text-anchor="middle" class="mono" font-size="10.5" fill="#9DA7B3">Tier 0/1: Auto-Run  ·  Tier 2: Quarantine</text>
+
+  <!-- Internal arrows from Policy Router to Dual Lanes -->
+  <line x1="662" y1="198" x2="662" y2="220" stroke="#22C55E" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <line x1="798" y1="198" x2="798" y2="220" stroke="#38BDF8" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+
+  <!-- Lane A: Script -->
+  <rect x="600" y="226" width="124" height="122" rx="9" fill="#0F1F16" stroke="#1E5434" stroke-width="1.3"/>
+  <text x="662" y="248" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#22C55E">SCRIPT LANE</text>
+  <rect x="614" y="258" width="96" height="20" rx="10" fill="#143321"/>
+  <text x="662" y="272" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#86EFAC">0 LLM TOKENS</text>
+  <text x="662" y="299" text-anchor="middle" class="sans" font-size="11.5" fill="#D0D7DE">Python · Node</text>
+  <text x="662" y="317" text-anchor="middle" class="sans" font-size="11.5" fill="#D0D7DE">FFmpeg · Shell</text>
+  <text x="662" y="335" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Deterministic</text>
+
+  <!-- Lane B: LLM -->
+  <rect x="736" y="226" width="124" height="122" rx="9" fill="#0F1C29" stroke="#1F4A6E" stroke-width="1.3"/>
+  <text x="798" y="248" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#38BDF8">LLM LANE</text>
+  <rect x="750" y="258" width="96" height="20" rx="10" fill="#132E45"/>
+  <text x="798" y="272" text-anchor="middle" class="mono" font-size="10" font-weight="600" fill="#7DD3FC">LOCAL / CLI AI</text>
+  <text x="798" y="299" text-anchor="middle" class="sans" font-size="11.5" fill="#D0D7DE">Ollama · Codex</text>
+  <text x="798" y="317" text-anchor="middle" class="sans" font-size="11.5" fill="#D0D7DE">Claude · Gemini</text>
+  <text x="798" y="335" text-anchor="middle" class="sans" font-size="11" fill="#8B949E">Scoped edits</text>
+
+  <!-- Internal arrows from Dual Lanes to Verification Gate -->
+  <line x1="662" y1="348" x2="662" y2="372" stroke="#22C55E" stroke-width="1.6" marker-end="url(#arr-green)"/>
+  <line x1="798" y1="348" x2="798" y2="372" stroke="#22C55E" stroke-width="1.6" marker-end="url(#arr-green)"/>
+
+  <!-- Deterministic Assertions Gate -->
+  <rect x="600" y="378" width="260" height="88" rx="9" fill="#111C16" stroke="#22C55E" stroke-width="1.3"/>
+  <text x="730" y="401" text-anchor="middle" class="sans" font-size="13" font-weight="700" fill="#EEF4FC">Deterministic Assertions</text>
+  <text x="730" y="423" text-anchor="middle" class="mono" font-size="10.5" fill="#86EFAC">file_exists · json_equals · json_gte</text>
+  <text x="730" y="447" text-anchor="middle" class="sans" font-size="11" fill="#9DA7B3">Machine-checked PASS / FAIL verdicts</text>
+
+  <!-- ============================================================ -->
+  <!-- COLUMN 4: HUMAN CONTROL & OUTPUTS (x=936..1136, w=200)       -->
+  <!-- ============================================================ -->
+  <!-- Card 4A: Web Orchestrator -->
+  <rect x="936" y="84" width="200" height="190" rx="12" fill="#14181E" stroke="#2D3540" stroke-width="1.4"/>
+  <path d="M936 96 C936 89.4 941.4 84 948 84 H1124 C1130.6 84 1136 89.4 1136 96 V98 H936 Z" fill="#F59E0B"/>
+  <text x="952" y="118" class="mono" font-size="10" font-weight="600" fill="#F59E0B" letter-spacing="0.8">4. HUMAN CONTROL</text>
+  <text x="952" y="142" class="sans" font-size="16" font-weight="700" fill="#EEF4FC">Web Orchestrator</text>
+
+  <rect x="952" y="156" width="168" height="26" rx="6" fill="#0D1117" stroke="#262C36" stroke-width="1"/>
+  <text x="1036" y="173" text-anchor="middle" class="mono" font-size="11" fill="#22C55E">127.0.0.1:4173</text>
+
+  <text x="952" y="206" class="sans" font-size="11.5" fill="#9DA7B3">• Live 3-rail dispatch view</text>
+  <text x="952" y="226" class="sans" font-size="11.5" fill="#9DA7B3">• Approve / dismiss Tier-2</text>
+  <text x="952" y="246" class="sans" font-size="11.5" fill="#9DA7B3">• Quick Dispatch + logs</text>
+
+  <!-- Card 4B: Artifacts & Notifications -->
+  <rect x="936" y="302" width="200" height="180" rx="12" fill="#14181E" stroke="#2D3540" stroke-width="1.4"/>
+  <text x="952" y="328" class="mono" font-size="10" font-weight="600" fill="#22C55E" letter-spacing="0.8">VERIFIED OUTPUTS</text>
+  <text x="952" y="352" class="sans" font-size="16" font-weight="700" fill="#EEF4FC">Artifacts &amp; Alerts</text>
+
+  <rect x="952" y="368" width="168" height="26" rx="6" fill="#0D1117" stroke="#262C36" stroke-width="1"/>
+  <text x="1036" y="385" text-anchor="middle" class="mono" font-size="11" fill="#C9D1D9">spool/artifacts/</text>
+
+  <text x="952" y="418" class="sans" font-size="11.5" fill="#9DA7B3">• Structured JSON reports</text>
+  <text x="952" y="438" class="sans" font-size="11.5" fill="#9DA7B3">• Generated media &amp; logs</text>
+  <text x="952" y="458" class="sans" font-size="11.5" fill="#9DA7B3">• Optional push alerts</text>
+
+  <!-- ============================================================ -->
+  <!-- CLEAN ORTHOGONAL CONNECTORS (ZERO OVERLAP)                   -->
+  <!-- ============================================================ -->
+
+  <!-- 1A -> 2: Drop JSON job (top blue arrow) -->
+  <line x1="244" y1="168" x2="306" y2="168" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <text x="278" y="160" text-anchor="middle" class="mono" font-size="9.5" fill="#38BDF8">job.json</text>
+
+  <!-- 2 -> 1A: Read result / heartbeat (green dashed return arrow) -->
+  <line x1="312" y1="224" x2="250" y2="224" stroke="#22C55E" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-green)"/>
+  <text x="278" y="241" text-anchor="middle" class="mono" font-size="9.5" fill="#22C55E">results</text>
+
+  <!-- 1B <-> 2: Remote Bridge intake & Tier-2 approve -->
+  <line x1="244" y1="382" x2="306" y2="382" stroke="#F59E0B" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+  <text x="278" y="373" text-anchor="middle" class="mono" font-size="9.5" fill="#F59E0B">/approve</text>
+  <line x1="312" y1="414" x2="250" y2="414" stroke="#38BDF8" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-blue)"/>
+  <text x="278" y="430" text-anchor="middle" class="mono" font-size="9.5" fill="#8B949E">status</text>
+
+  <!-- 2 (inbox) -> 3 (Policy Router): Pick up job -->
+  <line x1="516" y1="172" x2="578" y2="172" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr-blue)"/>
+  <text x="550" y="163" text-anchor="middle" class="mono" font-size="9.5" fill="#38BDF8">claim</text>
+
+  <!-- 3 (Policy Router) -> 2 (review): Quarantine Tier 2 -->
+  <line x1="584" y1="244" x2="522" y2="244" stroke="#F59E0B" stroke-width="2" marker-end="url(#arr-amber)"/>
+  <text x="550" y="235" text-anchor="middle" class="mono" font-size="9.5" fill="#F59E0B">tier 2</text>
+
+  <!-- 3 (Assertions) -> 2 (outbox): Write PASS/FAIL result -->
+  <path d="M584 416 H550 V318 H522" stroke="#22C55E" stroke-width="2" fill="none" marker-end="url(#arr-green)"/>
+  <text x="550" y="309" text-anchor="middle" class="mono" font-size="9.5" fill="#22C55E">verdict</text>
+
+  <!-- 3 <-> 4A: Web Orchestrator Live SSE + Approve -->
+  <line x1="876" y1="164" x2="930" y2="164" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+  <text x="906" y="155" text-anchor="middle" class="mono" font-size="9.5" fill="#38BDF8">live UI</text>
+  <line x1="936" y1="208" x2="882" y2="208" stroke="#F59E0B" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+  <text x="906" y="224" text-anchor="middle" class="mono" font-size="9.5" fill="#F59E0B">approve</text>
+
+  <!-- 3 -> 4B: Artifacts & Alerts -->
+  <line x1="876" y1="416" x2="930" y2="416" stroke="#22C55E" stroke-width="2" marker-end="url(#arr-green)"/>
+  <text x="906" y="407" text-anchor="middle" class="mono" font-size="9.5" fill="#22C55E">export</text>
+
+  <!-- ============================================================ -->
+  <!-- FOOTER LEGEND BAR                                            -->
+  <!-- ============================================================ -->
+  <line x1="1" y1="504" x2="1159" y2="504" stroke="#262A30" stroke-width="1.2"/>
+  <circle cx="34" cy="532" r="4.5" fill="#38BDF8"/>
+  <text x="46" y="536" class="mono" font-size="11" fill="#9DA7B3">AI Dispatch &amp; Sync</text>
+
+  <circle cx="204" cy="532" r="4.5" fill="#22C55E"/>
+  <text x="216" y="536" class="mono" font-size="11" fill="#9DA7B3">Tier-1 Auto / Verified PASS</text>
+
+  <circle cx="428" cy="532" r="4.5" fill="#F59E0B"/>
+  <text x="440" y="536" class="mono" font-size="11" fill="#9DA7B3">Tier-2 Human Approval Gate</text>
+
+  <text x="1136" y="536" text-anchor="end" class="mono" font-size="11" fill="#6E7681">github.com/humblyrauf/dropbus</text>
+</svg>
